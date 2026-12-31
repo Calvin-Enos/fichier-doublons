@@ -1,0 +1,2 @@
+# Le programme n'utilise que la bibliothèque standard de Python 3.10+.
+# Aucune dépendance à installer pour l'exécution.
