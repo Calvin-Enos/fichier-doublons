@@ -532,6 +532,7 @@ def test_sans_argument_hors_terminal():
     # décode sinon avec cp1252 et casse la lecture du sous-processus.
     resultat = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True,
                               encoding="utf-8", stdin=subprocess.DEVNULL, timeout=60)
+    assert resultat.returncode == 2
     assert "usage" in resultat.stdout.lower() or "usage" in resultat.stderr.lower()
 
 

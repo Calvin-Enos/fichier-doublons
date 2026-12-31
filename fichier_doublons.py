@@ -1697,15 +1697,32 @@ def construire_parseur() -> argparse.ArgumentParser:
     return p
 
 
+def flux_console(flux) -> bool:
+    """Vrai si le flux est une console. Sous Windows, isatty() est aussi vrai pour NUL."""
+    try:
+        if flux is None or not flux.isatty():
+            return False
+    except Exception:
+        return False
+    if os.name != "nt":
+        return True
+    try:
+        import ctypes
+        import msvcrt
+
+        mode = ctypes.c_uint32()
+        handle = msvcrt.get_osfhandle(flux.fileno())
+        return bool(ctypes.windll.kernel32.GetConsoleMode(handle, ctypes.byref(mode)))  # type: ignore[attr-defined]
+    except Exception:
+        return False
+
+
 def couleurs_actives(no_color: bool) -> bool:
     if no_color or os.environ.get("NO_COLOR"):
         return False
     if os.environ.get("FORCE_COLOR"):
         return True
-    try:
-        return sys.stdout.isatty()
-    except Exception:
-        return False
+    return flux_console(sys.stdout)
 
 
 def demander(question: str) -> str:
@@ -1983,7 +2000,7 @@ def main(argv: list[str] | None = None) -> int:
     sortie = Sortie(couleurs_actives(args.no_color), args.largeur)
     try:
         if not argv:
-            if sys.stdin.isatty():
+            if flux_console(sys.stdin):
                 return menu(sortie)
             sortie.banniere("Doublons reconnus sur le contenu, jamais sur le nom")
             parseur.print_help()
