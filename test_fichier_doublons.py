@@ -528,13 +528,15 @@ def test_dossier_introuvable(tmp_path):
 
 
 def test_sans_argument_hors_terminal():
+    # Le script réécrit stdout/stderr en UTF-8 ; sous Windows, text=True
+    # décode sinon avec cp1252 et casse la lecture du sous-processus.
     resultat = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True,
-                              stdin=subprocess.DEVNULL, timeout=60)
+                              encoding="utf-8", stdin=subprocess.DEVNULL, timeout=60)
     assert "usage" in resultat.stdout.lower() or "usage" in resultat.stderr.lower()
 
 
 def test_cli_sous_processus(arbre):
     resultat = subprocess.run([sys.executable, str(SCRIPT), str(arbre), "--no-color"],
-                              capture_output=True, text=True, timeout=60)
+                              capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert resultat.returncode == 0
     assert "Doublons trouvés" in resultat.stdout
